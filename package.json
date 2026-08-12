@@ -1,0 +1,30 @@
+{
+  "name": "email-verification-mcp",
+  "version": "1.0.0",
+  "description": "MCP server exposing an email verification tool backed by a mock InboxValid API",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "start:mock-api": "node dist/mock-api/server.js",
+    "start:mcp": "node dist/src/server.js",
+    "dev:mock-api": "tsx mock-api/server.ts",
+    "dev:mcp": "tsx src/server.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": ["mcp", "email", "verification", "typescript"],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^4.21.2",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/node": "^22.15.3",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.3"
+  }
+}

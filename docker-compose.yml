@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  mock-api:
+    build: .
+    command: ["node", "dist/mock-api/server.js"]
+    ports:
+      - "3001:3001"
+    environment:
+      - MOCK_API_PORT=3001
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+
+  mcp-server:
+    build: .
+    command: ["node", "dist/src/server.js"]
+    environment:
+      - INBOXVALID_API_URL=http://mock-api:3001
+      - PORT=3000
+      - NODE_ENV=production
+    depends_on:
+      mock-api:
+        condition: service_healthy
+    stdin_open: true
