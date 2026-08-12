@@ -227,43 +227,57 @@ docker compose down
 
 ## 11. Demo
 
-### Valid Email
+### GUI — MCP Inspector
+
+The easiest way to interact with the server is the [MCP Inspector](https://github.com/modelcontextprotocol/inspector) web UI.
 
 ```bash
-# Start mock API
-npm run dev:mock-api &
+INBOXVALID_API_URL=http://localhost:3001 npx -y @modelcontextprotocol/inspector npx tsx src/server.ts
+```
 
-# Verify a valid address
+#### Server Connected
+
+![MCP Inspector — Server Connected](assets/ServerConnected.png)
+
+#### Valid Email Result
+
+![MCP Inspector — Valid Email](assets/ValidEmail.png)
+
+#### Invalid Email Result
+
+![MCP Inspector — Invalid Email](assets/InvalidEmail.png)
+
+---
+
+### CLI — Pipe JSON-RPC via stdio
+
+You can also test entirely from the command line by piping JSON-RPC messages into the MCP server:
+
+
+#### Valid Email
+
+```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verify_email","arguments":{"address":"user@gmail.com"}}}' | \
   INBOXVALID_API_URL=http://localhost:3001 npx tsx src/server.ts
 ```
 
-### Invalid Email
+#### Invalid Email
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verify_email","arguments":{"address":"test@invalid-domain.test"}}}' | \
   INBOXVALID_API_URL=http://localhost:3001 npx tsx src/server.ts
 ```
 
-### Risky Email
+#### Risky Email
 
 ```bash
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verify_email","arguments":{"address":"temp@example.com"}}}' | \
   INBOXVALID_API_URL=http://localhost:3001 npx tsx src/server.ts
 ```
 
-### Simulate Failure & Retry
+---
 
-```bash
-# Trigger 2 failures on the mock API
-curl -X POST http://localhost:3001/admin/fail -H 'Content-Type: application/json' -d '{"count":2}'
-
-# Then verify — the client retries and eventually succeeds
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verify_email","arguments":{"address":"user@gmail.com"}}}' | \
-  INBOXVALID_API_URL=http://localhost:3001 npx tsx src/server.ts
-```
-
-### Mock API Directly
+### CLI — Direct curl (Mock API)
 
 ```bash
 # Valid
@@ -277,6 +291,19 @@ curl -X POST http://localhost:3001/verify -H 'Content-Type: application/json' -d
 
 # Health check
 curl http://localhost:3001/health
+```
+
+---
+
+### Simulate Failure & Retry
+
+```bash
+# Trigger 2 failures on the mock API
+curl -X POST http://localhost:3001/admin/fail -H 'Content-Type: application/json' -d '{"count":2}'
+
+# Then verify — the client retries and eventually succeeds
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"verify_email","arguments":{"address":"user@gmail.com"}}}' | \
+  INBOXVALID_API_URL=http://localhost:3001 npx tsx src/server.ts
 ```
 
 ## 12. Design Decisions
@@ -308,3 +335,4 @@ A real Express server running on a random port during tests exercises the full H
 ## License
 
 MIT
+
